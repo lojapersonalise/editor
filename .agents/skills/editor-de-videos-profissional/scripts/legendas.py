@@ -90,33 +90,67 @@ def caption_position(cue: dict, faces: list[dict], height: int, vertical: bool) 
     return preferred
 
 
-def caption_events(cues: list[dict], plan: dict, width: int, height: int, faces: list[dict]) -> list[str]:
+def caption_ranges(begin: float, end: float, adjustments: list[dict]):
+    relevant = [row for row in adjustments if row["inicio"] < end and begin < row["fim"]]
+    points = sorted({begin, end, *(max(begin, row["inicio"]) for row in relevant),
+                     *(min(end, row["fim"]) for row in relevant)})
+    for start, stop in zip(points, points[1:]):
+        options = {}
+        for row in relevant:
+            if row["inicio"] <= start < row["fim"]:
+                options.update(row["visual"])
+        yield start, stop, options
+
+
+def caption_events(cues: list[dict], plan: dict, width: int, height: int,
+                   faces: list[dict], size: int) -> list[str]:
     keywords = highlight_colors(cues, plan["destaques"])
     pop = {"reels": 108, "comercial": 105, "cinematografico": 102}[plan["estilo"]]
+    adjustments = plan.get("ajustes_legenda", [])
     events = []
     for index, cue in enumerate(cues):
         words = cue["words"]
         texts = [ass_text(word["text"]) for word in words]
         y = caption_position(cue, faces, height, height > width)
-        position = rf"{{\pos({width // 2},{y})}}"
+
+        def emit(begin: float, end: float, current: int | None = None) -> None:
+            if begin >= end:
+                return
+            for start, stop, options in caption_ranges(begin, end, adjustments):
+                tags = ""
+                if "tamanho" in options:
+                    tags += rf"\fs{max(10, round(size * options['tamanho']))}"
+                if "fonte" in options:
+                    tags += rf"\fn{options['fonte']}"
+                if "cor" in options:
+                    tags += rf"\1c{ass_color(options['cor'])}"
+                position = rf"{{\pos({width // 2},{y}){tags}}}"
+                active = texts
+                if current is not None:
+                    active = texts.copy()
+                    color = options.get("cor_ativa", keywords.get((index, current), plan["cor_legenda"]))
+                    scale, milliseconds = {"dinamica": (115, 115), "suave": (103, 180),
+                                           "fixa": (100, 0)}.get(options.get("animacao"), (pop, 135))
+                    elapsed = round((start - begin) * 1000)
+                    motion = ""
+                    if elapsed < milliseconds:
+                        at_start = round(scale + (100 - scale) * elapsed / milliseconds)
+                        motion = rf"\fscx{at_start}\fscy{at_start}\t(0,{milliseconds - elapsed},\fscx100\fscy100)"
+                    active[current] = rf"{{\1c{ass_color(color)}{motion}}}{texts[current]}{{\r{tags}}}"
+                events.append(dialogue(0, start, stop, "Legenda", position + " ".join(active)))
+
         shown_from = cue["start"]
         for current, word in enumerate(words):
             next_start = words[current + 1]["start"] if current + 1 < len(words) else cue["end"]
             active_start = max(shown_from, min(word["start"], cue["end"]))
             active_end = min(next_start, cue["end"], max(word["end"], active_start + .06))
-            if active_start > shown_from:
-                events.append(dialogue(0, shown_from, active_start, "Legenda", position + " ".join(texts)))
+            emit(shown_from, active_start)
             if active_end <= active_start:
                 shown_from = active_start
                 continue
-            hex_color = keywords.get((index, current), plan["cor_legenda"])
-            active = texts.copy()
-            motion = rf"\fscx{pop}\fscy{pop}\t(0,135,\fscx100\fscy100)"
-            active[current] = rf"{{\1c{ass_color(hex_color)}{motion}}}{texts[current]}{{\r}}"
-            events.append(dialogue(0, active_start, active_end, "Legenda", position + " ".join(active)))
+            emit(active_start, active_end, current)
             shown_from = active_end
-        if cue["end"] > shown_from:
-            events.append(dialogue(0, shown_from, cue["end"], "Legenda", position + " ".join(texts)))
+        emit(shown_from, cue["end"])
     return events
 
 
@@ -143,7 +177,7 @@ Style: Titulo,DejaVu Sans,{title_size},&H00FFFFFF,&H00FFFFFF,&H00101520,&H700F14
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-    events = caption_events(cues, plan, width, height, faces)
+    events = caption_events(cues, plan, width, height, faces, size)
     for title in plan["titulos"]:
         begin = title["inicio"]
         end = min(duration, title["fim"])
@@ -158,6 +192,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 break
         offset = max(4, round(short_side * .022))
         fade = min(180, round((end - begin) * 250))
-        effect = rf"{{\move({width // 2},{center + offset},{width // 2},{center},0,240)\fad({fade},{fade})}}"
+        motion = title.get("animacao", "deslizar")
+        position = rf"\pos({width // 2},{center})"
+        fade_tag = rf"\fad({fade},{fade})"
+        if motion == "deslizar":
+            position = rf"\move({width // 2},{center + offset},{width // 2},{center},0,240)"
+        elif motion == "pulso":
+            position += r"\fscx90\fscy90\t(0,185,\fscx100\fscy100)"
+        elif motion == "fixa":
+            fade_tag = ""
+        effect = rf"{{{position}{fade_tag}}}"
         events.append(dialogue(1, begin, end, "Titulo", effect + ass_text(title["texto"])))
     path.write_text(header + "".join(events), encoding="utf-8")

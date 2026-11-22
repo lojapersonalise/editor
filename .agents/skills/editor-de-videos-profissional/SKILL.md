@@ -1,6 +1,6 @@
 ---
 name: editor-de-videos-profissional
-description: Edite arquivos MP4 ou MOV a partir de instruções em português e entregue um MP4 final e, quando houver fala, SRT. Use para montagem, cortes de erros e pausas, legendas sincronizadas por palavra, Reels, comerciais de produto e vídeos cinematográficos com tratamento de áudio, cor, zooms e transições.
+description: Edite arquivos MP4 ou MOV a partir de instruções em português e entregue um MP4 final e, quando houver fala, SRT. Use para montagem, cortes de erros e pausas, legendas sincronizadas por palavra, Reels, comerciais de produto e vídeos cinematográficos com tratamento de áudio, cor, zooms e transições. Retome entregas para revisões conversacionais por frase ou tempo e restaure versões anteriores.
 ---
 
 # Editor de vídeos profissional
@@ -24,7 +24,7 @@ Execute a edição até obter um MP4 conferido. Use FFmpeg, FFprobe, Whisper.cpp
 
 1. Ajuste o `plano.json` gerado usando [o esquema e os estilos](references/plano.md). Interprete o pedido em português e escreva os trechos que ficam na ordem de montagem. Exclua erros e tomadas repetidas que você confirmou, preserve finais de palavras e pausas expressivas. Escolha a proporção solicitada. Sem preferência de estilo, use Reels para fala curta e vertical, comercial para demonstração com foco em produto e cinematográfico para cenas contemplativas, narrativas ou com música e ambiente importantes.
 2. Use títulos, zooms e transições para acompanhar a fala ou o assunto. Escolha termos-chave do pedido e da gravação para destacar em cores na legenda. Confira rostos, produto e texto visível antes de reenquadrar. Use correções de luz discretas e mantenha a aparência e o tom de pele. Use redução de ruído conforme a gravação e as instruções.
-3. Renderize com o plano escolhido. O comando executa os cortes, ajusta o áudio, transcreve o novo corte, refina o tempo das palavras, compõe a imagem e exporta. Mude o nome da saída ao revisar.
+3. Renderize com o plano escolhido. O comando executa os cortes, ajusta o áudio, transcreve o novo corte, refina o tempo das palavras, compõe a imagem e exporta. A primeira entrega registra o plano e a versão no histórico.
 
    ```bash
    python3 -B "$CLI" renderizar --trabalho /workspace/work/edicao-NOME \
@@ -33,6 +33,12 @@ Execute a edição até obter um MP4 conferido. Use FFmpeg, FFprobe, Whisper.cpp
 
    `editar` executa as duas etapas com o plano padrão. Use as etapas separadas para decisões de conteúdo e ajustes pedidos pelo usuário.
 4. Confira `resultado.json`, a transcrição do corte, o SRT, a imagem, as junções e a fala em playback. Revise sincronismo, acentos, legibilidade, áreas seguras, timbre, volume e cor. Corrija o plano e renderize outra versão se necessário. As marcações do Whisper são estimativas e a revisão usa a gravação.
+
+## Revise em conversa
+
+1. Quando já houver uma entrega, retome a pasta de trabalho e leia a versão ativa. Siga [o fluxo de revisões](references/revisoes.md). Use as palavras faladas, o tempo ou o contexto do pedido para localizar o alvo. Quando sobrar ambiguidade, apresente os tempos das opções e faça uma pergunta curta.
+2. Traduza o pedido em uma alteração localizada. Preserve o plano aprovado, o volume, o enquadramento e os limites dos cortes fora do ajuste. Use `revisar` para reaproveitar a montagem, a transcrição e o plano. Revise a nova imagem, o áudio e o trecho adjacente e entregue o novo MP4 com o ID da versão.
+3. Quando o usuário pedir “volte para a versão anterior”, use `voltar` e entregue o arquivo registrado. Retome futuras mudanças a partir da versão escolhida. Siga as mesmas regras de entrega privada em toda revisão.
 
 ## Entregue
 

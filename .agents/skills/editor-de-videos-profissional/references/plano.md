@@ -45,3 +45,5 @@
 ```
 
 Se o vídeo já tiver legendas visíveis, verifique se o pedido exige outra camada. `legendas: "srt"` entrega a faixa separada sem sobreposição visual. Para controlar um trecho com pausa deliberada ou fala inexata, revise o trecho original e edite a seleção. Use `resultado.json` para localizar o corte, a composição, a checagem de áudio e os resultados finais.
+
+Depois da entrega, use [as revisões conversacionais](revisoes.md) para aplicar mudanças à versão ativa.

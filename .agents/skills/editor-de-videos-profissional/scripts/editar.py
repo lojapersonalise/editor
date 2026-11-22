@@ -11,6 +11,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from historico import register_render
 from legendas import normalized_tokens, write_ass, write_srt
 from midia import (
     EditError, FORMATS, RATES, Tools, inspect_file, measurable_loudness,
@@ -138,6 +139,8 @@ def load_plan(path: Path, sources: list[dict]) -> dict:
         end = number(title.get("fim"), "fim do título", 0, 86400)
         if "altura" in title:
             number(title["altura"], "altura do título", .13, .80)
+        if title.get("animacao", "deslizar") not in ("deslizar", "fundir", "pulso", "fixa"):
+            raise EditError("Use deslizar, fundir, pulso ou fixa na animação do título.")
         if end - begin < .16:
             raise EditError("Cada título precisa durar pelo menos 0,16 s.")
     return plan
@@ -268,23 +271,41 @@ def transition_points(timeline: dict, sources: list[dict], style: Style) -> list
     return marks
 
 
-def finish_picture(edit: Path, composed: Path, final: Path, transitions: list[float], dissolve: float,
-                   fps: int, use_subtitles: bool, keep_audio: bool, audio_override: Path | None) -> None:
+def finish_picture(edit: Path, composed: Path, final: Path, transitions: list, dissolve: float,
+                   fps: int, use_subtitles: bool, keep_audio: bool, audio_override: Path | None,
+                   zoom_source: Path | None = None, no_zoom: list[dict] | None = None) -> None:
     args = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-filter_complex_threads", "1",
             "-i", composed]
     filters = []
     label = "0:v"
-    for i, moment in enumerate(transitions):
-        jpg = edit / f"transicao-{i}.png"
+    input_index = 1
+    spans = no_zoom or []
+    if spans:
+        condition = "+".join(f"gte(t,{row['inicio']:.6f})*lt(t,{row['fim']:.6f})" for row in spans)
+        args += ["-i", zoom_source]
+        filters.append(f"[{label}][{input_index}:v]overlay=eof_action=pass:repeatlast=0:"
+                       f"enable='{condition}'[semzoom]")
+        label = "semzoom"
+        input_index += 1
+    for i, transition in enumerate(transitions):
+        if isinstance(transition, dict):
+            if transition["efeito"] == "corte":
+                continue
+            moment, fade_length = transition["tempo"], transition["duracao"]
+        else:
+            moment, fade_length = transition, dissolve
+        picture = edit / f"transicao-{i}.png"
         time = max(0, (round(moment * fps) - 1) / fps)
-        run(["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{time:.6f}", "-i", composed,
-             "-frames:v", 1, "-update", "1", jpg])
-        args += ["-framerate", str(fps), "-loop", "1", "-t", f"{dissolve + 1 / fps:.6f}", "-i", jpg]
-        filters.append(f"[{i + 1}:v]format=yuva420p,fade=t=out:st=0:d={dissolve:.4f}:alpha=1,"
+        source = zoom_source if any(row["inicio"] <= time < row["fim"] for row in spans) else composed
+        run(["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{time:.6f}", "-i", source,
+             "-frames:v", 1, "-update", "1", picture])
+        args += ["-framerate", str(fps), "-loop", "1", "-t", f"{fade_length + 1 / fps:.6f}", "-i", picture]
+        filters.append(f"[{input_index}:v]format=yuva420p,fade=t=out:st=0:d={fade_length:.4f}:alpha=1,"
                        f"setpts=PTS-STARTPTS+{moment:.6f}/TB[imagem{i}]")
         filters.append(f"[{label}][imagem{i}]overlay=eof_action=pass:repeatlast=0:"
                        f"enable='gte(t,{moment:.6f})'[dissolve{i}]")
         label = f"dissolve{i}"
+        input_index += 1
     if audio_override:
         args += ["-i", audio_override]
     if use_subtitles:
@@ -297,7 +318,7 @@ def finish_picture(edit: Path, composed: Path, final: Path, transitions: list[fl
     else:
         args += ["-map", "0:v:0", "-c:v", "copy"]
     if keep_audio:
-        audio_track = f"{len(transitions) + 1}:a:0" if audio_override else "0:a:0"
+        audio_track = f"{input_index}:a:0" if audio_override else "0:a:0"
         args += ["-map", audio_track, "-c:a", "copy"]
     args += ["-map_metadata", "-1", "-movflags", "+faststart", final]
     run(args, cwd=edit)
@@ -421,7 +442,7 @@ def render(work: Path, path: Path | None, output: Path) -> None:
         "avisos": render_report.get("warnings", []),
     }
     write_json(edit / "resultado.json", result)
-    write_json(work / "resultado.json", result)
+    register_render(work, plan, result, style.dissolve)
     for _, destination in artifacts:
         print(destination)
 

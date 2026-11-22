@@ -20,6 +20,10 @@ Abra uma nova tarefa no mesmo ambiente com este repositório e peça: “Use `$e
 
 A validação da habilidade usou o mesmo original sintético de 14,1 s. A edição Reels gerou 7,47 s em 1080 × 1920 a 30 fps, com três trechos, duas dissoluções, título animado e 21 palavras legendadas. [MP4 da habilidade](../../videos/teste-habilidade-pt-br.mp4) · [SRT](../../videos/teste-habilidade-pt-br.srt)
 
+Em uma revisão, retome a pasta da edição e diga a frase ou o tempo do trecho. O pedido gera uma nova versão. Para desfazer, peça “Volte para a versão anterior”. O histórico guarda os MP4, os planos, a montagem e as legendas de cada entrega. [Fluxo de revisões](../../.agents/skills/editor-de-videos-profissional/references/revisoes.md)
+
+Na revisão do teste sintético, a frase “A legenda destaca” recebeu letra menor, fonte Liberation Sans e destaque âmbar. O título inicial passou a entrar em fade. A revisão reutilizou a composição e manteve a faixa de áudio e o SRT originais. [MP4 v2](../../videos/teste-habilidade-pt-br-v2.mp4) · [MP4 v1](../../videos/teste-habilidade-pt-br.mp4)
+
 ## Rotina de edição
 
 1. Inspecione o vídeo com FFprobe e escreva os trechos selecionados no EDL do Editonny. Use `waveform_cut.py` para refinar as pausas com base na gravação e `render_cut.py` para aplicar os cortes e normalizar o áudio.
