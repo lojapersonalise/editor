@@ -1,11 +1,11 @@
 # Entrega de vídeos
 
-Preferência explícita do usuário: entregar os vídeos finais deste projeto pelo
+Amostras sintéticas e vídeos autorizados para publicação podem ser entregues pelo
 GitHub, na pasta `videos/` do repositório `lojapersonalise/editor`.
 Os links locais `/workspace/...` falharam na interface; o download pelo GitHub
 foi testado pelo usuário e funcionou.
 
-Ao entregar um vídeo solicitado:
+Ao entregar um vídeo autorizado para publicação:
 
 1. Preserve os arquivos originais e as alterações existentes.
 2. Salve o MP4 final em `videos/`, com nome claro. Preserve versões anteriores
@@ -20,13 +20,14 @@ Ao entregar um vídeo solicitado:
    Oriente a usar **Download raw file** e entrar no GitHub se o repositório
    for privado.
 
-Essa preferência autoriza a entrega dos vídeos finais solicitados neste
-repositório; não autoriza publicar originais, credenciais ou materiais pessoais
-não solicitados. Não use links locais como único meio de entrega.
+Mantenha vídeos privados, originais, transcrições e dados intermediários fora de
+commits públicos. Para mídia privada, use o canal de arquivo da tarefa, quando
+disponível, ou um destino privado que o usuário tenha autorizado.
 
 ## Ambiente de edição
 
-Para edições no Codex Cloud, siga o [preparo e a rotina de vídeo](tools/video/README.md).
+Para edições no Codex Cloud, use a habilidade [editor-de-videos-profissional](.agents/skills/editor-de-videos-profissional/SKILL.md).
+Consulte o [preparo e a rotina de vídeo](tools/video/README.md) para restaurar as ferramentas.
 Execute `bash tools/video/preparar.sh` quando for preciso restaurar a instalação.
 Para fala em português brasileiro, use `tools/video/transcrever.py` com o Python
 preparado pelo script. Ele fornece as marcações de palavras para as legendas do Editonny.

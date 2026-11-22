@@ -14,6 +14,12 @@ O script verifica as ferramentas, prepara um ambiente Python separado, verifica 
 
 Para incluir o preparo na configuração publicada, abra **Configurações → Codex Cloud → Ambientes**, edite o ambiente e use esse comando na configuração de instalação a partir do repositório. Salve e publique a revisão. Depois selecione o ambiente ao iniciar outra tarefa. [Ambientes do Codex Cloud](https://developers.openai.com/codex/environments/cloud-environments)
 
+## Habilidade de edição
+
+Abra uma nova tarefa no mesmo ambiente com este repositório e peça: “Use `$editor-de-videos-profissional` para editar o MP4 ou MOV anexo. Quero um Reels 9:16 com legendas e entrega em MP4 e SRT.” Também é possível indicar o caminho do `SKILL.md` no pedido. A habilidade analisa a mídia, aplica o plano e renderiza os arquivos. [Habilidade no repositório](../../.agents/skills/editor-de-videos-profissional/SKILL.md)
+
+A validação da habilidade usou o mesmo original sintético de 14,1 s. A edição Reels gerou 7,47 s em 1080 × 1920 a 30 fps, com três trechos, duas dissoluções, título animado e 21 palavras legendadas. [MP4 da habilidade](../../videos/teste-habilidade-pt-br.mp4) · [SRT](../../videos/teste-habilidade-pt-br.srt)
+
 ## Rotina de edição
 
 1. Inspecione o vídeo com FFprobe e escreva os trechos selecionados no EDL do Editonny. Use `waveform_cut.py` para refinar as pausas com base na gravação e `render_cut.py` para aplicar os cortes e normalizar o áudio.

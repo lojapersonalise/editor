@@ -1,0 +1,4 @@
+interface:
+  display_name: "Editor de vídeos profissional"
+  short_description: "Edita MP4 e MOV com entrega em MP4 e SRT"
+  default_prompt: "Use $editor-de-videos-profissional para editar este vídeo em português e entregar o MP4 final e o SRT."
