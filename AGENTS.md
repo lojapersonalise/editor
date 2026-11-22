@@ -23,3 +23,10 @@ Ao entregar um vídeo solicitado:
 Essa preferência autoriza a entrega dos vídeos finais solicitados neste
 repositório; não autoriza publicar originais, credenciais ou materiais pessoais
 não solicitados. Não use links locais como único meio de entrega.
+
+## Ambiente de edição
+
+Para edições no Codex Cloud, siga o [preparo e a rotina de vídeo](tools/video/README.md).
+Execute `bash tools/video/preparar.sh` quando for preciso restaurar a instalação.
+Para fala em português brasileiro, use `tools/video/transcrever.py` com o Python
+preparado pelo script. Ele fornece as marcações de palavras para as legendas do Editonny.
